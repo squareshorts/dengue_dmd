@@ -1,0 +1,12 @@
+metric,estimate,ci_low,ci_high,units,note
+spod_selected_frequency_cpy,1.0,,,cycles/year,Nearest Welch frequency bin to the annual target.
+spod_segment_length_weeks,104.0,,,weeks,Welch segment length used for SPOD.
+spod_n_segments,9.0,,,segments,Number of overlapping Welch segments.
+spod_leading_annual_energy_fraction,0.8185966872217194,0.7890967561905089,0.8961280666352468,fraction,Share of annual-bin cross-spectral energy in the leading SPOD mode.
+spod_vs_full_window_hankel_spearman,0.9884004884004884,,,correlation,Rank agreement between SPOD and the full-window Hankel DMD phase ordering.
+spod_vs_robust_hankel_spearman,0.9462759462759464,,,correlation,Rank agreement between SPOD and the robustness-pooled DMD phase estimate.
+spod_vs_official_week20_spearman,-0.905200300537658,-0.9692778195024988,-0.7512652303167248,correlation,Association between SPOD annual phase and official early-season burden timing.
+median_abs_spod_minus_full_window_hankel_weeks,0.7237853236914904,,,weeks,Median absolute circular phase difference between SPOD and full-window Hankel DMD.
+median_spod_phase_ci_width_weeks,6.229446148039748,,,weeks,Median width of the state-level 95% SPOD phase interval.
+states_outside_spod_ci_full_window_hankel,0.0,,,states,
+states_outside_spod_ci_robust_hankel,0.0,,,states,

@@ -1,0 +1,5 @@
+- Frozen official and InfoDengue statewide dengue series agree strongly in timing
+- DMD phase field shows positive spatial autocorrelation and distance decay
+- DMD phase ranking tracks the official week reaching 20% of annual burden
+- Leading and lagging DMD-phase quartiles are separated by about five weeks
+- Seasonal autoregression outperforms DMD for one-step forecasting

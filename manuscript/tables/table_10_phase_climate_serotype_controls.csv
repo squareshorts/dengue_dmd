@@ -1,0 +1,7 @@
+metric,estimate,ci_low,ci_high,units,note
+phase_effect_unadjusted_weeks_per_sd,-2.435290311282889,-2.7719884803328805,-2.1620475481355017,weeks per SD,State-year onset week at 20% annual burden regressed on the state-level DMD phase only.
+phase_effect_adjusted_weeks_per_sd,-2.229301391854268,-2.7755881764749497,-1.8038807058502664,weeks per SD,"Adjusted for preseason temperature, preseason precipitation, serotype control, typed fraction, and year fixed effects."
+phase_partial_correlation_adjusted,-0.4345437464372454,-0.5082480180483878,-0.3347705794179257,correlation,"Partial correlation of onset week with DMD phase after climate, serotype, and year adjustment."
+phase_partial_r2_adjusted,0.1888282675677171,0.1120713410856809,0.2583160479286084,fraction,"Incremental variance explained by DMD phase beyond climate, serotype, and year covariates."
+state_years_with_informative_serotype,175.0,,,state-years,Dominant serotype assigned when typed cases >= 25.
+mean_typed_fraction,0.0290756232025735,,,fraction,Mean fraction of probable cases with typed serotype information across state-years.

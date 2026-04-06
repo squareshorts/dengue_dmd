@@ -1,0 +1,7 @@
+model,window,transform,rank,delay,mean_r2,median_r2,note
+Exact DMD,2015-2024,log1p,12,,-0.08674680822734418,-0.07529808602790844,Full-window statewide benchmark
+Hankel DMD,2015-2024,log1p,12,26,0.1855172102127799,0.15772603010031827,Full-window statewide benchmark
+Seasonal climatology,2015-2024,,,,0.2405206615990058,0.2065557424827151,Full-window baseline
+Seasonal naive (lag 52),2015-2024,,,52,-0.1449356240737316,-0.0006026872639453,Full-window baseline
+Hankel DMD,2020-2024,log1p,16,52,0.8132801128684981,0.8137348587992379,Best sensitivity-grid configuration
+Seasonal climatology,2020-2024,,,,0.3280360555504129,0.3055497466762951,Matched-window baseline for best Hankel run

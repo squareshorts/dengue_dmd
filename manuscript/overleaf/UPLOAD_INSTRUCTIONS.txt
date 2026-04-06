@@ -1,0 +1,18 @@
+Upload these files to Overleaf:
+- sste_anonymized_main.tex
+- phase_spatial_map.png
+- official_validation_weekly_state_corr.png
+- official_validation_annual_scatter.png
+- rolling_forecast_comparison.png
+- phase_onset_association.png
+- operational_window_by_year.png
+- spatial_dependence.png
+- phase_robustness.png
+- state_reconstruction_examples.png
+- sensitivity_heatmap.png
+- official_validation_examples.png
+- state_exact_vs_hankel_spectrum.png
+
+Recommended folder structure in Overleaf:
+- sste_anonymized_main.tex in project root
+- all PNG files inside a folder named figures/

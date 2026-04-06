@@ -1,0 +1,323 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\graphicspath{{figures/}}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue}
+\journal{Spatial and Spatio-temporal Epidemiology}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{State-level dengue synchrony and regional phase structure in Brazil: an externally validated delay-embedded dynamic mode decomposition analysis of weekly surveillance data}
+
+\begin{abstract}
+We evaluated whether dynamic mode decomposition (DMD) can recover epidemiologically interpretable spatial timing structure in Brazilian dengue surveillance after municipality-level series are aggregated to the state level. Weekly InfoDengue municipality estimates were harmonized with the official IBGE municipality roster and aggregated to 27 state-level incidence trajectories for 2015--2024. Exact DMD and delay-embedded Hankel DMD were first compared across study windows, ranks, transforms, and delay lengths. Exact DMD performed poorly on the full state-level panel (mean $R^2=-0.087$), whereas a full-window Hankel model improved reconstruction (mean $R^2=0.186$) and recovered an annual-like mode near 1 cycle/year. The best in-sample Hankel configuration occurred in 2020--2024 with log1p scaling, rank 16, and delay 52, yielding mean $R^2=0.813$. External validation against frozen Ministry of Health/OpenDataSUS dengue files showed strong agreement in timing structure between the InfoDengue-derived state panel and the official series, with mean weekly state correlation 0.868 (95\% bootstrap interval 0.825--0.910), annual state-year correlation 0.994 (0.978--0.998), and median absolute difference in annual peak timing of 0 weeks (0--1). Rolling-origin one-step-ahead evaluation over 2020--2024 showed that a stronger seasonal autoregressive baseline outperformed all DMD variants (mean $R^2=0.940$), while exact DMD (0.776) exceeded simple seasonal baselines and Hankel DMD remained weaker for forecasting than for modal description. Across 18 high-performing Hankel specifications, the mean pairwise phase-rank correlation was 0.832 (0.738--0.919) and the median state phase standard deviation was 1.63 weeks (1.11--1.86). The recovered DMD phase ranking aligned strongly with the official median week at which states reached 20\% of annual dengue burden (Spearman $\rho=-0.920$, -0.972 to -0.785), and states in the leading DMD-phase quartile reached that threshold 5.0 weeks earlier on median (3.5--8.25) than lagging states. Delay-embedded DMD therefore adds an externally validated, compact description of Brazilian dengue synchrony and operational timing structure, even though seasonal autoregression remains the stronger one-step forecasting tool.
+\end{abstract}
+
+\begin{keyword}
+dengue \sep Brazil \sep spatiotemporal epidemiology \sep synchrony \sep seasonality \sep surveillance \sep dynamic mode decomposition
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+
+Dengue in Brazil exhibits marked seasonality, recurrent large epidemics, and substantial geographic heterogeneity. Recent syntheses show that the national burden has increased in frequency and magnitude over the last decade, while spatio-temporal studies have emphasized the importance of climate suitability, urban connectivity, and regional variation in outbreak timing \citep{siqueirajunior2022,vianaignotti2013}. At broader scales, Brazilian dengue dynamics are not spatially random: prior work has described seasonal travelling waves, regional synchrony, and marked differences in epidemic onset across the country \citep{churakov2019,lee2021,gouveia2025}. For spatio-temporal epidemiology, the relevant question is therefore not only where dengue burden is high, but also how epidemic timing is coordinated across space and whether that coordination yields actionable lead--lag structure.
+
+Most Brazilian studies in this area have focused on outbreak mapping, climatic drivers, risk modelling, or forecasting. Those approaches are valuable, but they do not necessarily provide a compact decomposition of coordinated seasonal structure across multiple regions. A complementary objective is a low-dimensional representation that separates dominant temporal frequencies from spatial loadings and phase offsets. Such a representation may be useful for summarizing synchrony, comparing study periods, and identifying interpretable lead--lag structure among states.
+
+Dynamic mode decomposition (DMD) is one candidate tool for this purpose. In its standard form, DMD approximates multivariate temporal evolution using a reduced linear operator and returns modes characterized by frequencies, growth or decay rates, amplitudes, and phases \citep{schmid2010,tu2014}. In systems with temporal memory or oscillatory structure, delay embedding can improve performance by allowing the decomposition to operate on Hankel matrices rather than on single-step snapshots \citep{arbabi2017}. In principle, this makes delay-embedded DMD attractive for dengue, where annual seasonality is prominent and purely memoryless linear reconstructions are unlikely to capture the observed dynamics.
+
+A skeptical epidemiologic reading is nevertheless warranted. A modal decomposition may merely rediscover generic seasonality or appear successful only under favourable specification choices. It is also reasonable to ask whether an InfoDengue-based state panel preserves the same timing structure seen in frozen official historical bases, whether the recovered phase pattern corresponds to a meaningful onset-like surveillance quantity, and whether DMD remains competitive once stronger seasonal baselines are included.
+
+Accordingly, we aggregated weekly municipality-level InfoDengue series to 27 state-level dengue incidence trajectories for 2015--2024, compared exact and Hankel DMD across windows and parameter settings, validated the derived state panel against frozen Ministry of Health/OpenDataSUS dengue files, benchmarked the resulting models against stronger seasonal baselines in rolling-origin evaluation, quantified phase robustness across high-performing Hankel configurations, and translated the resulting phase ranking into an operational early-season burden window. Relative to prior Brazilian wavelet, onset-window, and regression-style studies, the present contribution is an externally validated state-by-week modal representation that jointly yields annual frequency, spatial loadings, robust lead--lag ordering, and an uncertainty-aware operational timing summary in a single framework.
+
+\section{Materials and methods}
+
+\subsection{Statewide surveillance panel}
+
+Weekly municipality-level dengue series were retrieved from the public InfoDengue platform and harmonized with the official IBGE municipality roster to define municipality-to-state assignments \citep{infodengue_api,ibge_api}. Municipality series were aggregated to 27 state-level incidence trajectories, corresponding to the 26 states plus the Federal District. The final statewide panel retained 521 complete epidemiological weeks from 2015 through 2024. Municipality coverage was high, with mean success fraction 0.9997 and minimum 0.993 across states. The primary signal for modal analysis was weekly estimated incidence per 100{,}000 inhabitants.
+
+We focus on state-level aggregation for two reasons. First, state trajectories are epidemiologically meaningful units for surveillance coordination and communication. Second, they provide a tractable scale for modal decomposition while still preserving broad spatial heterogeneity. This aggregation inevitably smooths within-state heterogeneity and should therefore be interpreted as a meso-scale description rather than a municipality-level transmission model.
+
+\subsection{Frozen official validation series}
+
+To validate the InfoDengue-derived statewide panel against frozen official historical data, we downloaded annual dengue files from the Ministry of Health/OpenDataSUS for 2015--2024 and aggregated them to state-week series. Cases were assigned to states by residence and grouped by epidemiological week of symptom onset. To obtain a dengue-compatible official comparator, we excluded final classification codes corresponding to discarded, inconclusive, and chikungunya records and retained the remaining dengue-compatible notifications. This yielded an official state-week probable-case series and an official state-year annual-total series for comparison with the InfoDengue-derived statewide panel.
+
+The goal of this validation layer was not to force one-to-one equality of counts between data systems. Instead, it was to assess whether the statewide InfoDengue panel preserves the timing and broad burden structure seen in the frozen official historical series.
+
+\subsection{Exact and delay-embedded DMD}
+
+We treated exact DMD as the baseline operator-decomposition model. Given a state-by-time matrix $X=[x_1,\dots,x_{m-1}]$ and its one-step shifted counterpart $X'=[x_2,\dots,x_m]$, exact DMD estimates a reduced operator whose eigendecomposition yields modal frequencies and spatial patterns \citep{schmid2010,tu2014}. In this formulation, each mode combines a temporal frequency with a spatial loading across states.
+
+Because dengue dynamics are history-dependent and strongly seasonal, we also applied DMD to delay-embedded Hankel matrices. This formulation is motivated by the Koopman/Hankel literature and is better suited to oscillatory systems with temporal memory \citep{arbabi2017}. In practice, delay embedding augments the state vector with lagged observations, allowing the decomposition to represent recurrent annual structure more flexibly than plain exact DMD.
+
+Our use of DMD is descriptive rather than mechanistic. The modes are not interpreted as causal transmission pathways. Instead, they are treated as compact summaries of dominant temporal structure and its spatial phase organization.
+
+\subsection{Model settings, baselines, and rolling-origin evaluation}
+
+We evaluated ranks 8, 12, and 16; delays 13, 26, and 52 weeks; transforms defined by the identity and $\log(1+x)$; and four windows: 2015--2024, 2016--2024, 2018--2024, and 2020--2024. Reconstruction quality was summarized using mean and median state-level $R^2$, and we tracked the annual-like modal frequency and its absolute deviation from 1 cycle/year.
+
+For forecasting-oriented benchmarking, we added rolling-origin one-step-ahead evaluation over 2020--2024 on the statewide incidence panel. At each evaluation week, all methods were trained on past data only. We compared exact DMD and two Hankel DMD configurations against five baselines: seasonal climatology, seasonal-naive lag-52, harmonic regression, and a stronger seasonal autoregressive model. The harmonic regression baseline was a ridge-regularized linear model fitted separately to each state on log1p incidence with an intercept, linear trend, and two seasonal harmonics, corresponding to sine and cosine terms for the first two annual harmonics. The seasonal autoregressive model used the same deterministic terms plus autoregressive lags at 1, 2, 3, and 52 weeks, again fitted separately to each state on log1p incidence with ridge regularization ($\alpha=10^{-4}$). Predictions were generated recursively one week ahead using only information available up to the forecast origin. The rolling evaluation therefore addresses a different question from the in-sample reconstruction analysis: not whether DMD can summarize multistate seasonal structure, but whether it remains competitive once stronger seasonal predictors are used.
+
+\subsection{Annual-mode selection, phase wrapping, operational timing, and uncertainty}
+
+For each fitted DMD model, modal frequencies were computed from the DMD eigenvalues. To identify an annual-like mode, we first retained modes with positive imaginary part. Those candidate modes were ranked by absolute distance from 1 cycle/year. When at least one candidate fell in the interval 0.5--1.5 cycles/year, we restricted to that interval and selected the candidate with the largest energy score $|b_k|\lVert\phi_k\rVert$ among the near-annual candidates, where $b_k$ is the modal amplitude and $\phi_k$ is the spatial mode. If no positive-frequency mode fell in that interval, we selected the positive-frequency mode closest to 1 cycle/year. If no positive-frequency mode was available, we selected the mode closest to 1 cycle/year among all modes.
+
+For state-level phase maps, phases were extracted from the observation-space Hankel mode entries corresponding to the selected annual-like mode. Phase differences were wrapped to weeks using Acre (AC), the first state in alphabetical order in the panel, as an arbitrary reference:
+\[
+\text{phase}_i^{\text{weeks}} = \frac{52}{2\pi}\,\angle\left(\exp\left[\mathrm{i}(\theta_i-\theta_{\mathrm{AC}})\right]\right).
+\]
+Only relative timing is interpretable, so this reference affects the additive origin of the phase scale but not the circular ordering itself. To assess whether the phase story was tied to one favourable parameter setting, we recomputed annual-mode phase maps across all high-performing Hankel configurations with mean $R^2 \ge 0.15$ and annual-frequency error $\le 0.1$ cycles/year. Robustness was summarized through pairwise phase-rank correlation across configurations and the state-level standard deviation of wrapped phase estimates.
+
+To translate the phase ranking into an operational surveillance quantity, we defined state-year early-season timing as the epidemiological week at which cumulative official annual dengue cases first reached 20\% of the annual total. This onset-style summary is less sensitive to isolated early notifications than first-case definitions and more actionable for preparedness than annual peak week. A 25\% threshold was computed as a sensitivity check. We then compared each state's mean DMD phase with its median official 20\%-burden week using Spearman correlation and ranked states by mean DMD phase to define leading and lagging DMD-phase quartiles.
+
+Uncertainty on the headline findings was quantified with 95\% percentile bootstrap intervals using 4{,}000 replicates and a fixed random seed. States were resampled with replacement for mean weekly validation correlation and the phase-versus-onset association, state-year rows were resampled with replacement for the annual-correlation and peak-timing metrics, years were resampled with replacement for the leading-versus-lagging operational timing window, and retained Hankel configurations were resampled with replacement for the phase-robustness summaries. No BCa adjustment was used.
+
+\section{Results}
+
+\subsection{In-sample modal benchmark}
+
+Exact DMD performed poorly on the 2015--2024 state-level panel. Full-window Hankel DMD improved reconstruction and recovered an annual-like mode near one cycle/year, but performance remained heterogeneous across states (Table~\ref{tab:model-comparison}). The strongest in-sample Hankel result occurred in the 2020--2024 window with log1p scaling, rank 16, and delay 52, where mean $R^2$ reached 0.813.
+
+Figure~\ref{fig:phase-map} shows the spatial structure of the full-window annual-like Hankel mode. The left panel gives the wrapped phase map referenced to Acre and therefore should be interpreted as a circular ordering rather than a direct early-versus-late scale. The right panel shows the state-level standard deviation of wrapped phase across the 18 retained high-performing Hankel configurations, indicating that the main spatial pattern is stable despite some uncertainty in Roraima and parts of the Southeast.
+
+\begin{table}[H]
+\centering
+\caption{Core in-sample benchmarks for statewide dengue reconstruction.}
+\label{tab:model-comparison}
+\small
+\begin{tabular}{p{3.1cm}p{1.8cm}p{1.2cm}ccccp{3.0cm}}
+\toprule
+Model & Window & Transform & Rank & Delay & Mean $R^2$ & Median $R^2$ & Note \\
+\midrule
+Exact DMD & 2015--2024 & log1p & 12 & -- & -0.087 & -0.075 & Full-window benchmark \\
+Hankel DMD & 2015--2024 & log1p & 12 & 26 & 0.186 & 0.158 & Full-window benchmark \\
+Seasonal climatology & 2015--2024 & -- & -- & -- & 0.241 & 0.207 & Simple full-window baseline \\
+Seasonal naive & 2015--2024 & -- & -- & 52 & -0.145 & -0.001 & Simple full-window baseline \\
+Hankel DMD & 2020--2024 & log1p & 16 & 52 & 0.813 & 0.814 & Best in-sample Hankel configuration \\
+Seasonal climatology & 2020--2024 & -- & -- & -- & 0.328 & 0.306 & Matched-window baseline \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{phase_spatial_map.png}
+    \caption{Brazil map of the annual-like full-window Hankel-DMD phase structure. Left: wrapped phase in weeks relative to Acre (AC). Right: state-level standard deviation of wrapped phase across 18 high-performing Hankel configurations. The left panel establishes spatial ordering; the early-versus-late interpretation is anchored in official early-season timing in Figure~\ref{fig:phase-onset}.}
+    \label{fig:phase-map}
+\end{figure}
+
+These in-sample results justified continuing with DMD, but by themselves they did not establish whether the statewide panel aligned with frozen official historical data or whether the phase ranking corresponded to an epidemiologically meaningful timing quantity.
+
+\subsection{External validation against frozen official historical series}
+
+The InfoDengue-derived statewide panel aligned closely with the frozen official Ministry/OpenDataSUS dengue series in timing and annual burden structure. Across states, the mean weekly correlation between official probable cases and InfoDengue statewide aggregates was 0.868 (95\% bootstrap interval 0.825--0.910). The correlation of annual state-year totals reached 0.994 (0.978--0.998), and the median absolute difference in annual peak timing was 0.00 weeks (0.00--1.00).
+
+Validation did not imply perfect scale equivalence. InfoDengue annual totals were systematically larger than the frozen official totals, with a median statewide scale ratio of 2.39. The external validation therefore supports the statewide panel most strongly as a representation of timing and relative burden structure, not as a numerically interchangeable copy of the official frozen series.
+
+\begin{table}[H]
+\centering
+\caption{Summary of external validation against frozen official historical dengue data.}
+\label{tab:official-validation}
+\small
+\begin{tabular}{p{4.4cm}cp{2.8cm}p{4.4cm}}
+\toprule
+Metric & Estimate & 95\% bootstrap interval & Interpretation \\
+\midrule
+Mean weekly state correlation & 0.868 & 0.825--0.910 & Strong agreement in weekly temporal structure across states \\
+Median weekly state correlation & 0.869 & -- & Agreement is not driven by a few high-performing states \\
+Annual state-year correlation & 0.994 & 0.978--0.998 & Broad burden ranking is highly consistent across systems \\
+Median absolute peak timing difference & 0.00 weeks & 0.00--1.00 & Peak timing aligns closely at the state-year level \\
+Median InfoDengue-to-official scale ratio & 2.39 & -- & Absolute burden is not one-to-one across systems \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{official_validation_weekly_state_corr.png}
+        \caption{Weekly state correlations}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{official_validation_annual_scatter.png}
+        \caption{Annual state-year totals}
+    \end{subfigure}
+    \caption{Agreement between the frozen official dengue series and the InfoDengue-derived statewide panel. Timing agreement is strong across most states, and annual totals are highly correlated even though absolute scale differs.}
+    \label{fig:official-validation}
+\end{figure}
+
+\subsection{Rolling-origin evaluation against stronger seasonal baselines}
+
+When the problem was reframed as forecasting rather than description, the strongest seasonal comparator won. In rolling-origin one-step-ahead evaluation over 2020--2024, the seasonal autoregressive baseline clearly outperformed all DMD variants, achieving mean $R^2=0.940$ and mean correlation 0.971 (Table~\ref{tab:rolling}). Exact DMD ranked second with mean $R^2=0.776$, outperforming simple seasonal climatology and seasonal naive baselines. By contrast, Hankel DMD, which was most useful for annual-mode interpretation in-sample, was weaker for one-step prediction than exact DMD and the stronger seasonal autoregressive model.
+
+This result matters for framing. The paper can now say, on evidence rather than caution alone, that DMD is not the strongest forecasting model in this setup. Its strength lies instead in interpretable modal structure, spatial phase summaries, externally validated timing organization, and the operational lead--lag information derived from that phase ranking.
+
+\begin{table}[H]
+\centering
+\caption{Rolling-origin one-step-ahead evaluation on the statewide incidence panel, 2020--2024.}
+\label{tab:rolling}
+\small
+\begin{tabular}{p{4.2cm}ccccp{3.0cm}}
+\toprule
+Method & Mean $R^2$ & Median $R^2$ & Mean corr. & Mean RMSE & Note \\
+\midrule
+Seasonal autoregression & 0.940 & 0.953 & 0.971 & 8.64 & Strongest forecasting baseline \\
+Exact DMD (rank 12) & 0.776 & 0.845 & 0.926 & 20.48 & Best DMD forecaster in rolling evaluation \\
+Hankel DMD (rank 16, delay 52) & 0.541 & 0.594 & 0.813 & 28.07 & Strong descriptive modal model, weaker forecaster \\
+Hankel DMD (rank 12, delay 26) & 0.478 & 0.476 & 0.785 & 29.93 & Current full-window benchmark setting \\
+Seasonal climatology & 0.245 & 0.236 & 0.701 & 39.06 & Simple seasonal baseline \\
+Harmonic regression & 0.095 & 0.108 & 0.657 & 41.88 & Smooth seasonal baseline \\
+Seasonal naive (lag 52) & -0.100 & 0.004 & 0.409 & 42.51 & Weakest comparator \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{rolling_forecast_comparison.png}
+    \caption{Rolling-origin forecasting comparison over 2020--2024. Stronger seasonal autoregression clearly outperformed DMD variants for one-step prediction, whereas DMD remained more useful for descriptive modal analysis than for forecasting leadership.}
+    \label{fig:rolling}
+\end{figure}
+
+\subsection{Operational interpretation of the phase ranking}
+
+The most epidemiologically useful result of the strengthened analysis is that the DMD phase ordering maps onto a concrete onset-like surveillance quantity. Mean wrapped DMD phase was strongly associated with the official median epidemiological week at which each state reached 20\% of its annual dengue burden (Spearman $\rho=-0.920$, 95\% bootstrap interval -0.972 to -0.785; Figure~\ref{fig:phase-onset}). States on the leading end of the DMD phase cycle therefore entered their dengue season earlier in the official historical series.
+
+That association translates into a practical surveillance window. The leading DMD-phase quartile (AC, AM, RO, TO, PA, and DF) reached 20\% of annual burden 5.0 weeks earlier on median (95\% bootstrap interval 3.5--8.25) than the lagging quartile (CE, RN, PB, RR, AL, and SE). At the macroregional level, North was the earliest region by this onset-style metric; South lagged North by 3.69 weeks (0.62--6.31) and Northeast lagged North by 3.91 weeks (1.33--5.90). Center-West did not separate clearly from North on this contrast.
+
+The phase pattern is therefore not just mathematically neat. It encodes a state-level lead--lag structure large enough to matter for alerting, vector-control preparation, and preparedness timing. A five-week difference between the leading and lagging phase quartiles is epidemiologically non-trivial for a weekly surveillance system.
+
+\begin{table}[H]
+\centering
+\caption{Operational interpretation of the DMD phase ranking using the frozen official series.}
+\label{tab:operational}
+\small
+\begin{tabular}{p{5.4cm}cp{3.0cm}p{3.7cm}}
+\toprule
+Quantity & Estimate & 95\% bootstrap interval & Interpretation \\
+\midrule
+Spearman correlation between mean DMD phase and median official week reaching 20\% of annual burden & -0.920 & -0.972 to -0.785 & States with more leading DMD phase enter their dengue season earlier \\
+Median lagging-minus-leading quartile difference in week reaching 20\% of annual burden & 5.0 weeks & 3.5--8.25 & Operational preparedness window between leading and lagging phase groups \\
+South minus North mean week reaching 20\% of annual burden & 3.69 weeks & 0.62--6.31 & South lags the earliest macroregion by several weeks \\
+Northeast minus North mean week reaching 20\% of annual burden & 3.91 weeks & 1.33--5.90 & Northeast also lags the earliest macroregion \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{phase_onset_association.png}
+    \caption{Association between mean wrapped DMD phase and the official median week at which states reach 20\% of annual dengue burden. The strong monotonic association provides the empirical bridge that orients the otherwise reference-dependent wrapped phase map.}
+    \label{fig:phase-onset}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{operational_window_by_year.png}
+    \caption{Year-by-year median official week reaching 20\% of annual burden for the leading and lagging DMD-phase quartiles. The separation persists across study years and summarizes the practical timing window available for preparedness actions.}
+    \label{fig:operational-window}
+\end{figure}
+
+\subsection{Phase robustness across high-performing Hankel settings}
+
+The phase story did not collapse when the model was perturbed. Across 18 high-performing Hankel specifications, the mean pairwise phase-rank correlation was 0.832 (95\% bootstrap interval 0.738--0.919) and the median state-level standard deviation of wrapped phase estimates was 1.63 weeks (1.11--1.86). The robustness result is therefore stability of the state ordering itself, not persistence of a particular macroregional lead on the wrapped phase scale. This robustness analysis strengthens the core descriptive claim of the study: the annual-mode phase map is not an artifact of one hand-picked Hankel setting, but a recurring feature across a family of high-performing configurations.
+
+\section{Discussion}
+
+The manuscript is materially stronger once the phase pattern is tied to frozen official historical timing, operational early-season burden windows, and uncertainty. The main contribution is no longer just that DMD yields a compact seasonal decomposition. It is that the decomposition recovers an externally validated state-level timing structure that can be interpreted in epidemiologic time units.
+
+First, the statewide InfoDengue panel preserves epidemiologically meaningful timing structure. Agreement with the frozen official historical series was strong in weekly correlation, annual state-year totals, and annual peak timing. That does not make the two systems numerically interchangeable, because InfoDengue totals were systematically larger than the frozen official counts. It does, however, support the use of the InfoDengue-derived statewide panel as a valid basis for studying synchrony and regional phase structure.
+
+Second, the recovered phase ranking has a concrete surveillance interpretation. States on the leading end of the DMD phase cycle reached 20\% of annual burden earlier in the official series, and the leading versus lagging phase quartiles were separated by about five weeks. That is a meaningful window for alerting, vector-control mobilization, and preparedness planning in a weekly surveillance context. The result is especially useful because it translates an otherwise abstract modal phase into a quantity a surveillance planner can recognize immediately.
+
+Third, the phase map is not floating free of the existing Brazilian literature. \citet{churakov2019} described seasonal travelling waves and regional synchrony using monthly case data and wavelet methods, with atypical northern behaviour. \citet{lee2021} showed that temperature suitability and connectivity help explain the expansion of dengue transmission zones, and \citet{gouveia2025} highlighted major regional differences in outbreak onset. The present results are consistent with that broader picture of structured timing heterogeneity, but contribute something distinct: a single state-by-week operator decomposition that jointly yields annual frequency, spatial loadings, a robust lead--lag ordering, and an operational timing summary within one externally validated framework.
+
+Fourth, DMD should still not be sold here as the best forecasting model. Once stronger seasonal baselines were introduced in rolling-origin evaluation, the seasonal autoregressive model clearly performed best. Exact DMD remained competitive and exceeded simple seasonal baselines, but Hankel DMD was more useful for modal interpretation than for one-step prediction. That distinction is substantively informative rather than problematic, because it clarifies the role of DMD in this setting: it is a strong descriptive tool for synchrony and timing structure, not a universal replacement for specialized forecasting models.
+
+\section{Limitations}
+
+Several limitations remain. First, the official validation used state-level aggregates rather than municipality-level frozen harmonization, so fine-scale travelling-wave structure remains outside the present scope. Second, although the comparator set is materially stronger than the original simple seasonal comparison, it does not exhaust the space of possible alternatives, particularly more elaborate state-space or hierarchical spatio-temporal models. Third, the scale mismatch between InfoDengue and the frozen official series means that validation is strongest for timing and relative burden structure, not absolute burden equivalence. Fourth, although the phase--onset association persisted after adjustment for preseason temperature, preseason precipitation, dominant serotype category, typed-serotype fraction, and year fixed effects, residual confounding from immunity, reporting practices, interventions, and other unmeasured drivers remains possible. Fifth, state-level aggregation suppresses within-state heterogeneity and municipality-scale wave propagation. Sixth, the SPOD phase intervals are frequency-domain uncertainty summaries based on a finite number of overlapping segments and should not be interpreted as exact confidence intervals.
+
+\section{Conclusion}
+
+Brazilian state-level dengue surveillance contains an annual-like spatially structured signal that is reproducible across high-performing Hankel specifications, consistent with frozen official historical timing patterns, and translatable into a practical preparedness window. Delay-embedded DMD is therefore justified as a descriptive framework for synchrony and regional timing structure. In this study, the leading DMD-phase quartile reached 20\% of annual dengue burden about five weeks earlier than the lagging quartile, which is a meaningful surveillance lead time. At the same time, rolling-origin evaluation shows that stronger seasonal autoregression remains the better one-step forecasting tool. The main contribution of the study is thus an externally validated, interpretable account of Brazilian dengue timing organization rather than a claim of forecasting superiority.
+
+\section*{Ethics statement}
+
+This study analyzed publicly available aggregated surveillance data obtained through public application programming interfaces and open data files. No individual-level records were used, and no intervention involving human participants was performed.
+
+\section*{Data availability statement}
+
+For double-anonymized review, the public repository URL and versioned Zenodo DOI are withheld and will be provided in the accepted version. The exact manuscript-generation entrypoint used here is \texttt{scripts/run\_submission\_strengthening.py}. The submission figures and headline estimates were generated from cached derived outputs including \texttt{reports/uncertainty\_summary.csv}, \texttt{reports/official\_onset\_state\_summary.csv}, \texttt{reports/macroregion\_onset\_contrasts.csv}, and the figure assets under \texttt{reports/figures/}. The accepted version will provide a tagged release, public repository URL, Zenodo DOI, and the same cached derived outputs needed to reproduce the manuscript exactly.
+
+\section*{Declaration of competing interest}
+
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+
+During the preparation of this work, the authors used an AI-assisted writing tool to support manuscript drafting and language editing. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
+
+\appendix
+
+\section{Supplementary figures}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{phase_robustness.png}
+    \caption{Mean annual-mode phase and standard deviation across the 18 high-performing Hankel configurations retained in the robustness analysis.}
+    \label{fig:appendix-phase-robustness}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{state_reconstruction_examples.png}
+    \caption{Observed state-level incidence compared with exact DMD and Hankel DMD reconstructions for representative states in the full-window benchmark.}
+    \label{fig:appendix-recon}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{sensitivity_heatmap.png}
+    \caption{Sensitivity heatmap across the Hankel grid considered in the in-sample analysis.}
+    \label{fig:appendix-heatmap}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{official_validation_examples.png}
+    \caption{Standardized weekly overlays of the frozen official series and the InfoDengue-derived statewide panel for representative states.}
+    \label{fig:appendix-official-overlay}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{state_exact_vs_hankel_spectrum.png}
+    \caption{Eigenvalue spectra for exact DMD and full-window Hankel DMD on the statewide panel.}
+    \label{fig:appendix-spectrum}
+\end{figure}
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,13 @@
+Dear Editor,
+
+Please consider our manuscript, "State-level dengue synchrony and regional phase structure in Brazil: a descriptive delay-embedded dynamic mode decomposition analysis of weekly surveillance data," for publication in Spatial and Spatio-temporal Epidemiology.
+
+The manuscript analyzes Brazilian statewide dengue incidence as a spatio-temporal epidemiology problem. Using municipality-level InfoDengue series aggregated to the state level, we evaluate annual synchrony, regional phase structure, and sensitivity of delay-embedded dynamic mode decomposition relative to simpler seasonal baselines.
+
+This manuscript is original, is not under consideration elsewhere, and has been approved by all authors.
+
+Sincerely,
+
+Author One
+Corresponding author
+
